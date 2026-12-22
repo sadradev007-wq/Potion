@@ -11,7 +11,7 @@ function mortarDirty() { pestle = [120, 60]; stirAngle = 0; }
 function drawLab() {
   $('#shelf').innerHTML = Object.keys(ING).filter(id => unlocked(id) || S.inv[id]).map(id =>
     `<button class="ing ${S.mortar && S.mortar.id === id ? 'sel' : ''}" data-act="take" data-id="${id}" ${S.inv[id] ? '' : 'disabled'}>
-      <i>${fa(S.inv[id] || 0)}</i>${ICONS[id]}<span>${ING[id].name}</span></button>`).join('');
+      <i>${fa(S.inv[id] || 0)}</i>${ICONS[ING[id].dried || id]}<span>${ING[id].name}</span></button>`).join('');
   $('#addPot').disabled = $('#putBack').disabled = !S.mortar;
   $('#salts').innerHTML = hasFeature('still')
     ? Object.entries(SALTS).map(([id, s]) => `<button data-act="salt" data-id="${id}" style="background:${s.color}" ${S.salts[id] ? '' : 'disabled'}>${s.name.replace('نمک ', '')} ${fa(S.salts[id] || 0)}</button>`).join('') +
@@ -211,7 +211,7 @@ function drawMortar() {
     const n = 5 + Math.floor(m.grind * 26), r = 15 - m.grind * 11;
     for (let i = 0; i < n; i++) {
       const a = i * 2.39996, d = Math.sqrt((i + .5) / n);
-      ell(g, 95 + Math.cos(a) * d * 52, 84 + Math.sin(a) * d * 16, r, r * .7, HERB[m.id], '#0005', 1.5);
+      ell(g, 95 + Math.cos(a) * d * 52, 84 + Math.sin(a) * d * 16, r, r * .7, HERB[ING[m.id].dried || m.id], '#0005', 1.5);
     }
   }
   g.lineCap = 'round';

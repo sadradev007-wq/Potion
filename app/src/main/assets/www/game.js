@@ -31,11 +31,12 @@ const TRACKS = [
   { id: 'rep', name: 'آبرو', step: 10, value: () => S.rep },
   { id: 'sold', name: 'معجون فروخته‌شده', step: 8, value: () => S.sold },
   { id: 'far', name: 'دورترین سفر (فرسخ)', step: 5, value: () => S.far },
+  { id: 'codex', name: 'معجون ترکیبی کشف‌شده', step: 5, value: () => S.known.length },
   { id: 'done', name: 'فرمان انجام‌شده', step: 3, value: () => S.contractN },
 ];
 const NAV = {
-  story: [['shop', '🏺 دکان'], ['lab', '⚗️ کارگاه'], ['garden', '🌿 باغچه'], ['market', '🐫 بازار'], ['book', '📖 دفتر']],
-  open: [['world', '🧭 جهان'], ['shop', '🏺 مشتری‌ها'], ['lab', '⚗️ کارگاه'], ['garden', '🌿 چیدن'], ['market', '🐫 بازار'], ['book', '📖 دفتر']],
+  story: [['shop', '🏺 دکان'], ['lab', '⚗️ کارگاه'], ['devices', '⚙️ دستگاه‌ها'], ['garden', '🌿 باغچه'], ['market', '🐫 بازار'], ['book', '📖 دفتر']],
+  open: [['world', '🧭 جهان'], ['shop', '🏺 مشتری‌ها'], ['lab', '⚗️ کارگاه'], ['devices', '⚙️ دستگاه‌ها'], ['garden', '🌿 چیدن'], ['market', '🐫 بازار'], ['book', '📖 دفتر']],
 };
 
 let S = null, MODE = null, screen = 'menu', modalOpen = false, pendingRecipe = null;
@@ -44,7 +45,7 @@ const isStory = () => MODE === 'story';
 function fresh(mode) {
   const s = {
     v: 2, gold: 40, rep: 0, day: 1, sold: 0, inv: { mint: 4, saffron: 3, thistle: 3, mushroom: 3 },
-    salts: {}, potions: [], recipes: [], found: [], seen: [[0, 0, 2.2]], up: {}, brew: L.newBrew(), mortar: null,
+    salts: {}, known: [], barrel: [], potions: [], recipes: [], found: [], seen: [[0, 0, 2.2]], up: {}, brew: L.newBrew(), mortar: null,
     plants: [], queue: 0, customer: null,
   };
   if (mode === 'story') Object.assign(s, { chapter: 0, done: [], flags: {}, view: 'story', ended: false });
@@ -65,7 +66,7 @@ function oldSave() {
 const loadSave = mode => readSave(KEYS[mode]) || (mode === 'open' ? oldSave() : null);
 
 /* ---------- آنچه در این حالت باز است ---------- */
-function unlocked(id) { return isStory() ? STORY.unlocked(S.chapter).ing.includes(id) : S.rep >= ING[id].rep; }
+function unlocked(id) { if (ING[id].dried) return false; return isStory() ? STORY.unlocked(S.chapter).ing.includes(id) : S.rep >= ING[id].rep; }
 function openEffects() { return isStory() ? STORY.unlocked(S.chapter).effects : Object.keys(EFF); }
 function hasFeature(f) { return isStory() ? STORY.unlocked(S.chapter).features.includes(f) : true; }
 const mapCtx = () => isStory() ? { effects: openEffects(), vortex: hasFeature('vortex') } : { seed: S.seed, vortex: true };
@@ -84,13 +85,14 @@ function modal(html) {
   modalOpen = true; $('#modalBox').innerHTML = html; $('#modalBox').scrollTop = 0; $('#modal').hidden = false;
 }
 function closeModal() {
+  cancelFurnace();
   cancelAnimationFrame(haggleRaf); $('#modalBox').onpointerdown = $('#modalBox').onclick = null;
   modalOpen = false; $('#modal').hidden = true;
   if (modalQueue.length) modal(modalQueue.shift());
 }
 const clearModals = () => { modalQueue.length = 0; closeModal(); };
-const chip = e => `<span class="chip" style="background:${EFF[e.id].color}">${EFF[e.id].glyph} ${EFF[e.id].name} ${fa(e.tier)}${e.pure > 1 ? ' · خالص ×' + fa(e.pure) : ''}</span>`;
-const potionName = p => p.effects.map(e => EFF[e.id].name).join(' و ');
+const chip = e => `<span class="chip" style="background:${A.INFO[e.id].color}">${A.INFO[e.id].glyph} ${A.INFO[e.id].name} ${fa(e.tier)}${e.pure > 1 ? ' · خالص ×' + fa(e.pure) : ''}</span>`;
+const potionName = p => p.effects.map(e => A.INFO[e.id].name).join(' و ');
 const usedText = used => Object.entries(used).map(([k, n]) => `${ING[k].name} ×${fa(n)}`).join('، ');
 function give(id, n = 1) { S.inv[id] = (S.inv[id] || 0) + n; }
 
@@ -111,7 +113,7 @@ function refresh() {
   $('#gold').textContent = fa(S.gold); $('#rep').textContent = fa(S.rep); $('#day').textContent = fa(S.day);
   $('#modeInfo').textContent = isStory() ? STORY.CHAPTERS[S.chapter].title : `توشه ${fa(S.food)}`;
   $('#soundBtn').textContent = Sound.on ? 'صدا: روشن' : 'صدا: خاموش';
-  ({ shop: drawShop, lab: drawLab, garden: drawGarden, market: drawMarket, book: drawBook, world: drawWorld })[screen]();
+  ({ shop: drawShop, lab: drawLab, garden: drawGarden, market: drawMarket, book: drawBook, world: drawWorld, devices: drawDevices })[screen]();
   save();
 }
 function go(name) {
@@ -134,7 +136,7 @@ function drawMenu() {
       ${info(o, { mode: 'open', line: o ? 'روز ' + fa(o.day) : '' })}</div></div>`;
 }
 function play(mode) {
-  clearModals();
+  clearModals(); picked = []; device = 'mix'; pendingRecipe = null;
   MODE = mode; S = Object.assign(fresh(mode), loadSave(mode));
   if (S.needDay) { delete S.needDay; newDay(false); }
   document.querySelector('#nav').innerHTML = NAV[mode].map(([id, label]) => `<button data-go="${id}">${label}</button>`).join('');
@@ -176,7 +178,7 @@ function sprout(pool, count) {
   return slots.slice(0, count).map(([c, r]) => ({ id: pick(pool), x: 70 + c * 125 + rand(30), y: 175 + r * 112 + rand(16) }));
 }
 function homePlants() {
-  const pool = Object.keys(ING).filter(id => unlocked(id) && ING[id].garden).flatMap(id => Array(ING[id].garden).fill(id));
+  const pool = Object.keys(ING).filter(id => ING[id].garden && unlocked(id)).flatMap(id => Array(ING[id].garden).fill(id));
   return sprout(pool, S.up.beds ? 14 : 10);
 }
 function newDay(advance = true) {
@@ -191,7 +193,10 @@ function nextCustomer() {
   const want = ids[rand(ids.length)];
   S.customer = { face: rand(6) + 1, want: [want], line: pick(REQUESTS[want]) };
   if (S.chapter >= 2 && Math.random() < .3) S.customer.avoid = pick(['mint', 'saffron', 'thistle', 'mushroom']);
+  if (S.known.length && Math.random() < .25) { const id = pick(S.known); S.customer.want = [id]; S.customer.line = compoundLine(id); }
 }
+
+const compoundLine = id => `آوازه‌ی «${A.INFO[id].name}» به گوشم رسیده. داری؟`;
 
 /* ---------- سفارش‌ها و دکان ---------- */
 const storyQuest = () => isStory() && !S.ended ? STORY.CHAPTERS[S.chapter].quests.map((q, i) => ({ ...q, i })).find(q => !S.done.includes(q.i)) : null;
@@ -211,7 +216,13 @@ function currentOrder() {
   const t = here();
   if (t.site !== 'village' && t.site !== 'home') return null;
   const { sv, list } = villageState(), o = list[sv.n];
-  return o && { ...o, who: NAMES[o.face - 1], line: o.want.map((w, i) => REQUESTS[w][(sv.n + S.day + i) % 2]).join('\nراستی… ') };
+  if (!o) return o;
+  // معجون‌های کشف‌شده گاهی سفارش داده می‌شوند
+  if (S.known.length && L.hash(S.seed, t.x, t.y, S.day, sv.n, 9) < .25) {
+    const id = S.known[Math.floor(L.hash(S.seed, S.day, sv.n, 10) * S.known.length)];
+    return { face: o.face, want: [id], who: NAMES[o.face - 1], line: compoundLine(id) };
+  }
+  return { ...o, who: NAMES[o.face - 1], line: o.want.map((w, i) => REQUESTS[w][(sv.n + S.day + i) % 2]).join('\nراستی… ') };
 }
 function conditions(o) {
   const c = [];
@@ -380,7 +391,7 @@ const canBrew = r => Object.entries(r.used).every(([k, n]) => (S.inv[k] || 0) >=
 function journal() {
   if (isStory()) {
     const c = STORY.CHAPTERS[S.chapter];
-    return `<h2>📜 ${c.title}</h2><ul class="list">` + c.quests.map((q, i) => `<li>${S.done.includes(i) || S.ended ? '✅' : '⬜'} ${q.who}: ${q.want.map(w => EFF[w].name).join(' و ')}${q.tier ? ' (درجه‌ی ' + fa(q.tier) + ')' : ''}</li>`).join('') +
+    return `<h2>📜 ${c.title}</h2><ul class="list">` + c.quests.map((q, i) => `<li>${S.done.includes(i) || S.ended ? '✅' : '⬜'} ${q.who}: ${q.want.map(w => A.INFO[w].name).join(' و ')}${q.tier ? ' (درجه‌ی ' + fa(q.tier) + ')' : ''}</li>`).join('') +
       `</ul><button data-act="intro">خواندن دوباره‌ی داستان فصل</button>`;
   }
   return '<h2>🏅 نشان‌ها</h2><ul class="list">' + TRACKS.map(t => `<li>${t.name}: ${fa(t.value())} از ${fa(t.step * (S.level[t.id] || 1))}</li>`).join('') + '</ul>';
@@ -405,7 +416,8 @@ const ACTIONS = {
     const o = currentOrder();
     if (!o) return;
     if (S.gold < 5) return toast('سکه کافی نداری.');
-    const id = o.want.find(w => !S.potions.some(p => p.effects.some(e => e.id === w))) || o.want[0], e = EFF[id];
+    const id = o.want.find(w => !S.potions.some(p => p.effects.some(e => e.id === w))) || o.want[0], e = A.INFO[id];
+    if (e.parents) { S.gold -= 5; toast(`در خمره‌ی آمیزش: ${e.parents.map(p => A.INFO[p].name).join(' + ')}`); return refresh(); }
     const dir = [Math.abs(e.y) > 1.5 ? (e.y < 0 ? 'شمال' : 'جنوب') : '', Math.abs(e.x) > 1.5 ? (e.x < 0 ? 'غرب' : 'شرق') : ''].filter(Boolean).join(' ');
     S.gold -= 5; toast(`دنبال «${e.name}» بگرد؛ سمت ${dir} نقشه.`); refresh();
   },

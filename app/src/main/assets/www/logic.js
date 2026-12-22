@@ -29,6 +29,12 @@
     wisdom: { name: 'خرد',       glyph: '✵', color: '#2c3e8f', x: -6.8, y: -4.6, price: 85 },
   };
 
+  // گونه‌ی خشک هر گیاه: مسیر ۶۰٪ بلندتر
+  for (const id of Object.keys(INGREDIENTS)) {
+    const g = INGREDIENTS[id];
+    INGREDIENTS['dry_' + id] = { name: g.name + ' خشک', price: g.price * 2, rep: g.rep, garden: 0, dried: id, seg: g.seg.map(([x, y]) => [x * 1.6, y * 1.6]) };
+  }
+
   // لکه‌های زهرآگین: عبور از آن‌ها معجون را خراب می‌کند
   const HAZARDS = [
     [2.3,-1.9,.7],[-2.0,-2.0,.65],[2.0,2.1,.75],[-2.5,1.8,.7],
@@ -48,6 +54,8 @@
     sun:   { name: 'نمک آفتاب', desc: 'مسیر را یک گام ساعت‌گرد می‌چرخاند', cost: { saffron: 3 }, color: '#e8a02c' },
     moon:  { name: 'نمک مهتاب', desc: 'مسیر را یک گام پادساعت‌گرد می‌چرخاند', cost: { thistle: 3 }, color: '#8fa6d8' },
     stone: { name: 'نمک سنگ',   desc: 'روی مسیر می‌جهد، بی‌آسیب از زهر', cost: { mushroom: 3 }, color: '#8d8177' },
+    mirror:{ name: 'نمک آینه',  desc: 'مسیر را چپ و راست وارونه می‌کند', cost: { mint: 2, mushroom: 2 }, color: '#cfd8e0' },
+    long:  { name: 'نمک کشش',   desc: 'مسیر باقی‌مانده را ۴۰٪ بلندتر می‌کند', cost: { thistle: 2, saffron: 2 }, color: '#d98a9e' },
     nabat: { name: 'نبات',      desc: 'سلامت معجون را ترمیم می‌کند', cost: { rose: 2, mint: 1 }, color: '#f4d35e' },
   };
   const TURN = Math.PI / 8, LEAP = 1.5;
@@ -215,6 +223,8 @@
     if (!b.path.length) return false;
     if (id === 'sun') rotate(b, TURN);
     else if (id === 'moon') rotate(b, -TURN);
+    else if (id === 'mirror') for (const p of b.path) p[0] = 2 * b.x - p[0];
+    else if (id === 'long') for (const p of b.path) { p[0] = b.x + (p[0] - b.x) * 1.4; p[1] = b.y + (p[1] - b.y) * 1.4; }
     else stir(b, LEAP, map, true);
     return true;
   }
@@ -249,7 +259,7 @@
   const TIER_MULT = [0, 1, 1.5, 2.2];
   function potionValue(effects) {
     return Math.round(effects.reduce((s, e, i) =>
-      s + EFFECTS[e.id].price * TIER_MULT[e.tier] * (e.pure || 1) * (i ? .8 : 1), 0));
+      s + (api.INFO || EFFECTS)[e.id].price * TIER_MULT[e.tier] * (e.pure || 1) * (i ? .8 : 1), 0));
   }
 
   const api = { INGREDIENTS, EFFECTS, HAZARDS, BASE_GRIND, MAX_EFFECTS, VORTEXES, SALTS, WILD, hash, features, vortexAt, swirl, useSalt, newBrew, ingredientPoints,

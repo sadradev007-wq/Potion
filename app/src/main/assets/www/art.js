@@ -25,7 +25,7 @@ const ICONS = {
 };
 
 function bottle(effects) {
-  const cols = effects.length ? effects.map(e => L.EFFECTS[e.id].color) : ['#9ec5d1'];
+  const cols = effects.length ? effects.map(e => L.INFO[e.id].color) : ['#9ec5d1'];
   const h = 34 / cols.length;
   const id = 'c' + Math.random().toString(36).slice(2, 8);
   const shape = 'M26 8H38V22C50 26 56 34 56 44C56 55 46 62 32 62C18 62 8 55 8 44C8 34 14 26 26 22Z';

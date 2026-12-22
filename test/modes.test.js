@@ -4,6 +4,7 @@ const assert = require('node:assert');
 const L = require('../app/src/main/assets/www/logic.js');
 const S = require('../app/src/main/assets/www/story.js');
 const W = require('../app/src/main/assets/www/world.js');
+const A = require('../app/src/main/assets/www/alchemy.js');
 
 const clone = b => JSON.parse(JSON.stringify(b));
 
@@ -37,6 +38,17 @@ S.CHAPTERS.forEach((c, i) => {
   const u = S.unlocked(i), map = { effects: u.effects, vortex: u.features.includes('vortex') };
   for (const q of c.quests) test(`${c.title} — سفارش ${q.who} شدنی است`, () => {
     let b = L.newBrew();
+    if (A.COMPOUNDS[q.want[0]]) { // ترکیبی: هر جزء جدا ساخته و در خمره آمیخته می‌شود
+      assert.ok(u.features.includes('mix'), 'خمره هنوز باز نشده');
+      const [x, y] = A.COMPOUNDS[q.want[0]].parents.map(p => {
+        assert.ok(u.effects.includes(p), 'اثر هنوز باز نشده: ' + p);
+        const made = reach(L.newBrew(), p, 1, u.ing, map);
+        assert.ok(made, p);
+        return made;
+      });
+      assert.strictEqual(S.reject(q, A.mix(x, y).potion), null);
+      return;
+    }
     for (const want of q.want) {
       assert.ok(u.effects.includes(want), 'اثر هنوز باز نشده: ' + want);
       b = reach(b, want, q.tier || 1, u.ing, map);

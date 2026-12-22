@@ -41,7 +41,7 @@
 
   /* بازار آبادی: چند قلم از گیاهان زیست‌بوم‌های پیرامون */
   function stock(seed, t) {
-    const all = Object.keys(L.INGREDIENTS);
+    const all = Object.keys(L.INGREDIENTS).filter(id => !L.INGREDIENTS[id].dried);
     if (t.site === 'home') return all.slice(0, 8);
     return all.filter((id, i) => BIOMES[t.biome].gather.includes(id) || L.hash(seed, t.x, t.y, 20 + i) < .2);
   }

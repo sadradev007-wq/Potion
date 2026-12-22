@@ -111,3 +111,21 @@ h2 { font-size: 30px; }
 #travelInfo h2 { font-size: 26px; }
 .box { background: #f6ead0; border: 2px solid #8a6440; border-radius: 12px; padding: 6px 10px; flex: none; }
 .box button { min-height: 38px; font-size: 17px; padding: 0 12px; margin-top: 4px; }
+
+/* دستگاه‌خانه */
+#devices { background: url(img/lab.jpg) center/cover; flex-direction: column; gap: 10px; padding: 10px 18px; }
+#devTabs { display: flex; gap: 12px; justify-content: center; flex: none; }
+#devTabs button.on { background: linear-gradient(#ffd76a, #e2a62f); }
+.potionGrid { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 10px; }
+.potionGrid .potion { height: 140px; width: 168px; }
+.potion.sel { background: #ffd76a; border-color: #a8181b; }
+.mixBar { position: sticky; top: -16px; z-index: 2; display: flex; gap: 14px; align-items: center; background: #f6ead0; border: 3px solid #8a6440; border-radius: 14px; padding: 8px 14px; font-size: 21px; min-height: 76px; }
+.mixBar span { flex: 1; }
+.codex { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin: 8px 0 18px; }
+.entry { display: flex; gap: 8px; align-items: center; background: #f6ead0; border: 2px solid #8a6440; border-radius: 12px; padding: 6px 8px; font-size: 19px; line-height: 1.4; }
+.entry svg, .entry > span { width: 48px; height: 48px; flex: none; }
+.entry > span { display: flex; align-items: center; justify-content: center; font-size: 30px; }
+.entry.unknown { opacity: .65; }
+#prog { width: 100%; height: 30px; accent-color: #6f9f5a; }
+#salts { flex-wrap: wrap-reverse; }
+#waterBtn, #bellowsBtn, #blow { touch-action: none; }
