@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>عطارخانه‌ی سیمرغ</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage">
+  <header id="top">
+    <div class="stat"><b id="gold"></b> سکه</div>
+    <div class="stat">★ آبرو <b id="rep"></b></div>
+    <div class="stat">☼ روز <b id="day"></b></div>
+    <div class="grow"></div>
+    <button data-act="goals">📜 کتاب سیمرغ</button>
+    <button data-act="help">؟</button>
+    <button data-act="sound" id="soundBtn">🔊</button>
+  </header>
+
+  <main>
+    <section id="shop" class="screen"></section>
+
+    <section id="lab" class="screen">
+      <aside id="shelf"></aside>
+      <div id="mapWrap">
+        <canvas id="map" width="680" height="558"></canvas>
+        <div id="mapInfo"></div>
+        <div id="mapBtns">
+          <button data-act="zoomIn">+</button><button data-act="zoomOut">−</button><button data-act="center">مرکز</button>
+        </div>
+      </div>
+      <aside id="tools">
+        <div class="tool" id="mortarBox">
+          <canvas id="mortar" width="190" height="180"></canvas>
+          <div class="side">
+            <div id="mortarName"></div>
+            <button data-act="addPot" id="addPot">ریختن در دیگ</button>
+            <button data-act="putBack" id="putBack" class="ghost">برگرداندن</button>
+          </div>
+        </div>
+        <div class="tool" id="potBox">
+          <canvas id="cauldron" width="210" height="190"></canvas>
+          <div class="side">
+            <button id="waterBtn" class="blue">💧 آب (نگه دار)</button>
+            <button data-act="bellows" class="red">🔥 دَمیدن</button>
+          </div>
+        </div>
+        <div id="brewInfo"></div>
+        <div class="row">
+          <button data-act="bottle" class="green">🧪 شیشه کردن</button>
+          <button data-act="dump" class="ghost">دور ریختن</button>
+        </div>
+      </aside>
+    </section>
+
+    <section id="garden" class="screen"></section>
+    <section id="market" class="screen"></section>
+    <section id="book" class="screen"></section>
+  </main>
+
+  <nav id="nav">
+    <button data-go="shop">🏺 دکان</button>
+    <button data-go="lab">⚗️ کارگاه</button>
+    <button data-go="garden">🌿 باغچه</button>
+    <button data-go="market">🐫 بازار</button>
+    <button data-go="book">📖 دفتر نسخه‌ها</button>
+  </nav>
+
+  <div id="modal" hidden><div id="modalBox"></div></div>
+  <div id="toast"></div>
+</div>
+<script src="logic.js"></script>
+<script src="art.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

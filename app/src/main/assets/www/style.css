@@ -1,0 +1,83 @@
+@font-face { font-family: Vazirmatn; src: url(font/vazirmatn.woff2) format("woff2"); font-weight: 100 900; }
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
+html, body { width: 100%; height: 100%; overflow: hidden; background: #1b120d; }
+body { font-family: Vazirmatn, Tahoma, sans-serif; color: #33231a; }
+#stage { position: absolute; left: 0; top: 0; width: 1280px; height: 720px; transform-origin: 0 0; background: #d9c29a; overflow: hidden; display: flex; flex-direction: column; }
+button { font: 600 23px Vazirmatn, Tahoma, sans-serif; color: #33231a; background: linear-gradient(#f3e3bd, #dcbf87); border: 3px solid #5a3b25; border-radius: 14px; padding: 8px 18px; min-height: 52px; box-shadow: 0 4px 0 #5a3b25; touch-action: manipulation; }
+button:active { transform: translateY(3px); box-shadow: 0 1px 0 #5a3b25; }
+button:disabled { filter: grayscale(.8); opacity: .5; }
+button.green { background: linear-gradient(#a9cf8e, #6f9f5a); }
+button.red { background: linear-gradient(#f0a27c, #cf6840); }
+button.blue { background: linear-gradient(#b5dbe8, #6ea9c4); }
+button.ghost { background: #e8d7ae; }
+#top { height: 72px; display: flex; align-items: center; gap: 14px; padding: 0 18px; background: #4a2f1f; color: #f3e3bd; flex: none; }
+.stat { font-size: 24px; background: #2f1d12; border-radius: 12px; padding: 4px 16px; }
+.grow { flex: 1; }
+main { flex: 1; position: relative; min-height: 0; }
+#nav { height: 82px; flex: none; display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; padding: 9px 14px 15px; background: #4a2f1f; }
+#nav button.active { background: linear-gradient(#ffd76a, #e2a62f); }
+.screen { position: absolute; inset: 0; display: none; }
+.screen.active { display: flex; }
+.panel { background: #efdfb8ee; border: 4px solid #5a3b25; border-radius: 18px; box-shadow: 0 6px 18px #0006, inset 0 0 40px #a9813f55; }
+h2 { font-size: 30px; }
+
+/* دکان */
+#shop { background: url(img/shop.jpg) center/cover; flex-direction: column; padding: 16px 20px; gap: 12px; }
+#customer { flex: 1; display: flex; gap: 20px; align-items: center; justify-content: center; min-height: 0; }
+#portrait { width: 310px; height: 310px; border-radius: 160px 160px 18px 18px; border: 8px solid #5a3b25; background-size: cover; box-shadow: 0 8px 20px #0008; flex: none; }
+#speech { width: 640px; padding: 22px 28px; font-size: 27px; line-height: 1.75; }
+#speech h2 { color: #7a3b1d; font-size: 28px; }
+#speech .row { margin-top: 14px; }
+#speech small { display: block; font-size: 21px; color: #6d5137; }
+#potions { flex: none; display: flex; gap: 12px; padding: 10px 16px; height: 158px; overflow-x: auto; align-items: center; }
+#potions .empty { font-size: 24px; margin: auto; }
+.potion { flex: none; width: 150px; height: 132px; display: flex; flex-direction: column; align-items: center; padding: 6px; font-size: 18px; line-height: 1.3; }
+.potion svg { width: 70px; height: 70px; flex: none; }
+
+/* کارگاه */
+#lab { background: url(img/lab.jpg) center/cover; padding: 4px; gap: 6px; }
+#shelf { width: 214px; overflow-y: auto; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-content: start; padding: 6px 4px; touch-action: pan-y; }
+.ing { position: relative; padding: 2px; height: 114px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 16px; line-height: 1.25; }
+.ing svg { width: 62px; height: 62px; }
+.ing i { position: absolute; top: 2px; right: 6px; font-style: normal; font-size: 20px; font-weight: 800; }
+.ing.sel { background: #ffd76a; }
+#mapWrap { position: relative; width: 680px; height: 566px; border: 4px solid #5a3b25; border-radius: 16px; overflow: hidden; flex: none; }
+#map { display: block; touch-action: none; }
+#mapInfo { position: absolute; top: 8px; right: 8px; max-width: 470px; font-size: 21px; font-weight: 700; background: #efdfb8ee; border: 2px solid #5a3b25; border-radius: 10px; padding: 3px 12px; pointer-events: none; }
+#mapInfo:empty { display: none; }
+#mapBtns { position: absolute; left: 8px; bottom: 8px; display: flex; flex-direction: column; gap: 10px; }
+#mapBtns button { width: 66px; padding: 0; font-size: 22px; }
+#tools { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.tool { display: flex; gap: 6px; align-items: center; background: #efdfb8dd; border: 3px solid #5a3b25; border-radius: 14px; padding: 4px; height: 198px; }
+.tool canvas { touch-action: none; flex: none; }
+.side { flex: 1; display: flex; flex-direction: column; gap: 10px; align-items: stretch; text-align: center; }
+.side button { font-size: 19px; padding: 4px; min-height: 58px; }
+#mortarName { font-size: 19px; font-weight: 700; min-height: 30px; }
+#brewInfo { flex: 1; background: #efdfb8dd; border: 3px solid #5a3b25; border-radius: 14px; font-size: 19px; padding: 4px 10px; line-height: 1.6; overflow: hidden; }
+.row { display: flex; gap: 10px; flex-wrap: wrap; }
+.row > button { flex: 1; }
+.chip { display: inline-block; color: #fff; border-radius: 8px; padding: 0 9px; margin: 2px; }
+
+/* باغچه، بازار، دفتر */
+#garden { background: url(img/garden.jpg) center/cover; }
+#garden .title { position: absolute; top: 12px; right: 16px; padding: 6px 20px; font-size: 23px; }
+.plant { position: absolute; width: 104px; height: 104px; background: none; border: 0; box-shadow: none; padding: 0; filter: drop-shadow(0 0 7px #fff8) drop-shadow(0 6px 3px #0006); }
+.plant svg { width: 100%; height: 100%; }
+#market, #book { background: url(img/shop.jpg) center/cover; padding: 14px 18px; }
+.scroll { flex: 1; overflow-y: auto; padding: 16px 20px; touch-action: pan-y; }
+.grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 10px 0 18px; }
+.card { display: flex; align-items: center; gap: 12px; background: #f6ead0; border: 3px solid #8a6440; border-radius: 14px; padding: 8px 12px; font-size: 20px; line-height: 1.5; }
+.card > svg { width: 68px; height: 68px; flex: none; }
+.card div { flex: 1; min-width: 0; }
+.card button { flex: none; font-size: 19px; padding: 4px 12px; }
+
+#modal { position: absolute; inset: 0; background: #000a; display: flex; align-items: center; justify-content: center; z-index: 10; }
+#modal[hidden] { display: none; }
+#modalBox { width: 820px; max-height: 670px; overflow-y: auto; padding: 24px 30px; font-size: 23px; line-height: 1.8; background: #efdfb8; border: 6px double #5a3b25; border-radius: 20px; touch-action: pan-y; }
+#modalBox .row { margin-top: 18px; }
+#modalBox ul { padding-right: 28px; }
+#bar { position: relative; direction: ltr; height: 56px; margin: 16px 0; background: #8d6a46; border: 3px solid #33231a; border-radius: 12px; overflow: hidden; }
+#zone { position: absolute; top: 0; bottom: 0; background: #ffd24a; }
+#needle { position: absolute; top: 0; bottom: 0; width: 10px; background: #a8181b; }
+#toast { position: absolute; bottom: 94px; left: 50%; transform: translateX(-50%); background: #2f1d12f2; color: #f8e9c4; font-size: 24px; padding: 10px 28px; border-radius: 30px; border: 2px solid #e2a62f; opacity: 0; transition: opacity .25s; pointer-events: none; z-index: 20; max-width: 1100px; text-align: center; }
+#toast.show { opacity: 1; }
