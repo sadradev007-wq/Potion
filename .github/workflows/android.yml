@@ -1,0 +1,33 @@
+name: Build APK
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm test
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.9' }
+      # کلید امضای آزمایشی بین ساخت‌ها نگه داشته می‌شود تا نسخه‌ی تازه روی قبلی نصب شود
+      - uses: actions/cache@v4
+        with:
+          path: .ci/debug.keystore
+          key: debug-keystore-v2
+      - name: Create test signing key if missing
+        run: |
+          mkdir -p .ci
+          test -f .ci/debug.keystore || keytool -genkeypair -keystore .ci/debug.keystore -storepass android -keypass android \
+            -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug"
+      - run: gradle assembleDebug --no-daemon
+        env:
+          DEBUG_KEYSTORE: ${{ github.workspace }}/.ci/debug.keystore
+      - uses: actions/upload-artifact@v4
+        with:
+          name: simorgh-apothecary-apk
+          path: app/build/outputs/apk/debug/app-debug.apk

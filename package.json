@@ -1,0 +1,1 @@
+{ "name": "simorgh-apothecary", "private": true, "scripts": { "test": "node --test test/*.js" } }

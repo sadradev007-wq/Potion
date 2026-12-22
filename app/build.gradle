@@ -1,0 +1,21 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'ir.simorgh.apothecary'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'ir.simorgh.apothecary'
+        minSdk 24
+        targetSdk 34
+        versionCode 3
+        versionName '3.0'
+    }
+    // در CI از کلید ثابت استفاده می‌شود؛ روی رایانه‌ی خودت همان کلید پیش‌فرض
+    if (System.getenv('DEBUG_KEYSTORE')) {
+        signingConfigs.debug.storeFile = file(System.getenv('DEBUG_KEYSTORE'))
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
