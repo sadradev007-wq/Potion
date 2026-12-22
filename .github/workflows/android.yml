@@ -14,6 +14,11 @@ jobs:
         with: { distribution: temurin, java-version: 17 }
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: '8.9' }
+      # کلید امضای آزمایشی بین ساخت‌ها نگه داشته می‌شود تا نسخه‌ی تازه روی قبلی نصب شود
+      - uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: debug-keystore-v1
       - run: gradle assembleDebug --no-daemon
       - uses: actions/upload-artifact@v4
         with:

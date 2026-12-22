@@ -25,7 +25,7 @@ h2 { font-size: 30px; }
 #shop { background: url(img/shop.jpg) center/cover; flex-direction: column; padding: 16px 20px; gap: 12px; }
 #customer { flex: 1; display: flex; gap: 20px; align-items: center; justify-content: center; min-height: 0; }
 #portrait { width: 310px; height: 310px; border-radius: 160px 160px 18px 18px; border: 8px solid #5a3b25; background-size: cover; box-shadow: 0 8px 20px #0008; flex: none; }
-#speech { width: 640px; padding: 22px 28px; font-size: 27px; line-height: 1.75; }
+#speech { width: 660px; max-height: 100%; overflow-y: auto; padding: 14px 26px; font-size: 25px; line-height: 1.65; }
 #speech h2 { color: #7a3b1d; font-size: 28px; }
 #speech .row { margin-top: 14px; }
 #speech small { display: block; font-size: 21px; color: #6d5137; }
@@ -81,3 +81,33 @@ h2 { font-size: 30px; }
 #needle { position: absolute; top: 0; bottom: 0; width: 10px; background: #a8181b; }
 #toast { position: absolute; bottom: 94px; left: 50%; transform: translateX(-50%); background: #2f1d12f2; color: #f8e9c4; font-size: 24px; padding: 10px 28px; border-radius: 30px; border: 2px solid #e2a62f; opacity: 0; transition: opacity .25s; pointer-events: none; z-index: 20; max-width: 1100px; text-align: center; }
 #toast.show { opacity: 1; }
+
+/* منو */
+.inMenu #top, .inMenu #nav { display: none; }
+#menu { background: url(img/shop.jpg) center/cover; flex-direction: column; align-items: center; justify-content: center; gap: 22px; }
+#menu h1 { font-size: 58px; color: #ffe7ae; text-shadow: 0 4px 0 #3a2212, 0 0 24px #000; }
+.modes { display: flex; gap: 40px; }
+.mode { width: 460px; padding: 20px 28px; display: flex; flex-direction: column; gap: 14px; text-align: center; font-size: 22px; line-height: 1.8; }
+.mode p { flex: 1; }
+.mode .big { font-size: 60px; line-height: 1.1; }
+/* دکان */
+#tabs { display: flex; gap: 14px; justify-content: center; }
+#tabs button.on { background: linear-gradient(#ffd76a, #e2a62f); }
+#place { align-self: center; padding: 0 22px; font-size: 22px; }
+#speech .cond { color: #8c2f1b; font-weight: 700; }
+#portrait.simorgh { border-color: #e2a62f; box-shadow: 0 0 40px #ffd76a; }
+/* کارگاه */
+#salts { position: absolute; bottom: 8px; right: 8px; left: 84px; display: flex; gap: 8px; justify-content: flex-start; }
+#salts button { font-size: 18px; padding: 2px 12px; }
+.saltCard { margin: 8px 0; }
+.dot { width: 44px; height: 44px; border-radius: 50%; border: 3px solid #5a3b25; flex: none; }
+.list { list-style: none; font-size: 22px; line-height: 1.9; }
+.scroll p { font-size: 22px; }
+/* سفر */
+#world { gap: 8px; padding: 4px 8px; background: #2f1d12; }
+#worldMap { border: 4px solid #5a3b25; border-radius: 14px; width: 890px; height: 566px; flex: none; touch-action: none; }
+#travelInfo { flex: 1; min-width: 0; padding: 10px 14px; display: flex; flex-direction: column; gap: 9px; font-size: 20px; line-height: 1.6; overflow-y: auto; touch-action: pan-y; }
+#travelInfo button { flex: none; font-size: 20px; }
+#travelInfo h2 { font-size: 26px; }
+.box { background: #f6ead0; border: 2px solid #8a6440; border-radius: 12px; padding: 6px 10px; flex: none; }
+.box button { min-height: 38px; font-size: 17px; padding: 0 12px; margin-top: 4px; }

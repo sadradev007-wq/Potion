@@ -12,20 +12,27 @@
     <div class="stat"><b id="gold"></b> سکه</div>
     <div class="stat">★ آبرو <b id="rep"></b></div>
     <div class="stat">☼ روز <b id="day"></b></div>
+    <div class="stat" id="modeInfo"></div>
     <div class="grow"></div>
-    <button data-act="goals">📜 کتاب سیمرغ</button>
     <button data-act="help">؟</button>
-    <button data-act="sound" id="soundBtn">🔊</button>
+    <button data-act="sound" id="soundBtn"></button>
+    <button data-act="menu">منو</button>
   </header>
 
   <main>
+    <section id="menu" class="screen"></section>
     <section id="shop" class="screen"></section>
+    <section id="world" class="screen">
+      <canvas id="worldMap" width="882" height="558"></canvas>
+      <aside id="travelInfo" class="panel"></aside>
+    </section>
 
     <section id="lab" class="screen">
       <aside id="shelf"></aside>
       <div id="mapWrap">
         <canvas id="map" width="680" height="558"></canvas>
         <div id="mapInfo"></div>
+        <div id="salts"></div>
         <div id="mapBtns">
           <button data-act="zoomIn">+</button><button data-act="zoomOut">−</button><button data-act="center">مرکز</button>
         </div>
@@ -43,7 +50,7 @@
           <canvas id="cauldron" width="210" height="190"></canvas>
           <div class="side">
             <button id="waterBtn" class="blue">💧 آب (نگه دار)</button>
-            <button data-act="bellows" class="red">🔥 دَمیدن</button>
+            <button id="bellowsBtn" class="red">🔥 دَمیدن</button>
           </div>
         </div>
         <div id="brewInfo"></div>
@@ -59,19 +66,17 @@
     <section id="book" class="screen"></section>
   </main>
 
-  <nav id="nav">
-    <button data-go="shop">🏺 دکان</button>
-    <button data-go="lab">⚗️ کارگاه</button>
-    <button data-go="garden">🌿 باغچه</button>
-    <button data-go="market">🐫 بازار</button>
-    <button data-go="book">📖 دفتر نسخه‌ها</button>
-  </nav>
+  <nav id="nav"></nav>
 
   <div id="modal" hidden><div id="modalBox"></div></div>
   <div id="toast"></div>
 </div>
 <script src="logic.js"></script>
+<script src="story.js"></script>
+<script src="world.js"></script>
 <script src="art.js"></script>
 <script src="game.js"></script>
+<script src="lab.js"></script>
+<script src="travel.js"></script>
 </body>
 </html>
