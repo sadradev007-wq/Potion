@@ -2,6 +2,7 @@
 (function (root) {
   'use strict';
   const L = typeof module !== 'undefined' ? require('./logic.js') : root.L;
+  const R = typeof module !== 'undefined' ? require('./rare.js') : root.R;
   const BASE = L.EFFECTS;
 
   // هر جفت از ده اثر پایه یک معجون ترکیبی دارد
@@ -51,7 +52,34 @@
   });
   GRAND.forEach(([id, name, a, b]) => register('*' + id, name, a, b, 2));
   GREAT.forEach(([id, name, a, b]) => register('*' + id, name, a, b, 3));
-  L.INFO = INFO;
+
+  /* ---------- طلسم: هر یک از ۶۷ معجون × هر یک از ۳۰٬۰۰۰ ماده = یک معجون یکتا ('heal~123') ---------- */
+  const BASES = Object.keys(INFO), TOTAL = BASES.length * R.TOTAL;
+  const charms = new Map();
+  function info(id) {
+    if (INFO[id]) return INFO[id];
+    if (charms.has(id)) return charms.get(id);
+    const [base, n] = id.split('~'), b = INFO[base], g = R.rare('g' + n), p = R.split(+n);
+    const c = { name: `${R.TITLES[p.n]}؛ ${R.ez(b.name)} ${R.ez(R.ADJS[p.a][0])} ${R.ORIGINS[p.o]}`, short: `${R.TITLES[p.n]}؛ ${b.name}`,
+      base, ing: 'g' + n, trait: g.trait, color: mixColor(b.color, g.color), glyph: '❂' + b.glyph, price: Math.round(b.price * 1.15 + g.price) };
+    if (charms.size > 5000) charms.clear();
+    charms.set(id, c);
+    return c;
+  }
+  L.info = info;
+  const potionId = i => BASES[Math.floor(i / R.TOTAL)] + '~' + i % R.TOTAL;
+  /* اثرهای پایه‌ی درون هر معجون */
+  function rootsOf(id) {
+    const base = id.split('~')[0], c = COMPOUNDS[base];
+    return c ? [...new Set(c.parents.flatMap(rootsOf))] : [base];
+  }
+  function enchant(p, g, bonus = 1) {
+    if (p.effects.length !== 1) return { error: 'فقط معجون تک‌اثر طلسم می‌پذیرد.' };
+    const e = p.effects[0];
+    if (e.id.includes('~')) return { error: 'این معجون پیش‌تر طلسم شده.' };
+    if (!R.rare(g)) return { error: 'یک ماده‌ی کمیاب لازم است.' };
+    return { potion: { ...p, effects: [{ ...e, id: e.id + '~' + g.slice(1), pure: +((e.pure || 1) * bonus).toFixed(2) }], used: { ...p.used, [g]: (p.used[g] || 0) + 1 } } };
+  }
 
   /* آمیختن دو معجون. خروجی: { potion, kind } یا { error } */
   function mix(p, q) {
@@ -94,6 +122,6 @@
   /* تخمیر: اثرها خالص‌تر می‌شوند؛ هر معجون فقط یک بار */
   const age = p => ({ ...p, aged: true, effects: p.effects.map(e => ({ ...e, pure: +((e.pure || 1) * AGE_BONUS).toFixed(2) })) });
 
-  const api = { COMPOUNDS, INFO, RECIPES, mix, forge, canForge, age, AGE_DAYS };
+  const api = { BASES, TOTAL, info, potionId, rootsOf, enchant, COMPOUNDS, INFO, RECIPES, mix, forge, canForge, age, AGE_DAYS };
   if (typeof module !== 'undefined') module.exports = api; else root.A = api;
 })(this);

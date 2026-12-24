@@ -7,8 +7,8 @@ android {
         applicationId 'ir.simorgh.apothecary'
         minSdk 24
         targetSdk 34
-        versionCode 3
-        versionName '3.0'
+        versionCode 7
+        versionName '7.0'
     }
     // در CI از کلید ثابت استفاده می‌شود؛ روی رایانه‌ی خودت همان کلید پیش‌فرض
     if (System.getenv('DEBUG_KEYSTORE')) {

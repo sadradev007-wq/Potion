@@ -23,7 +23,7 @@
         'آفتاب بی‌رحم است و قنات‌ها پایین رفته‌اند. گلنار بازرگان می‌خواهد بداند زیر زمین چه خبر است.',
         'خمره‌ی آمیزش بی‌بی را هم پیدا کرده‌ای (بخش دستگاه‌ها): دو معجون در آن، چیز سومی می‌شوند.',
       ],
-      add: { ing: ['rose', 'borage'], effects: ['love', 'light'], features: ['mix'] },
+      add: { ing: ['rose', 'borage'], effects: ['love', 'light'], features: ['mix', 'charm', 'wheel'] },
       quests: [
         { face: 1, who: 'بابا رحیم', want: ['frost'], tier: 2, line: 'زیر آفتاب از حال می‌روم. خنکی‌اش باید دست‌کم درجه‌ی دو باشد.', thanks: 'جانم تازه شد!' },
         { face: 2, who: 'گلنار بازرگان', want: ['light'], line: 'می‌خواهم به دهانه‌ی قنات بروم. تاریک‌تر از شب است.', thanks: 'آن پایین پَرِ درخشانی دیدم که زیر سنگ گیر کرده بود. پرِ سیمرغ!' },
@@ -102,9 +102,11 @@
     return u;
   }
 
+  /* معجون طلسم‌شده جای معجون ساده‌اش پذیرفته است */
+  const match = (id, want) => id === want || id.startsWith(want + '~');
   /* آیا معجون سفارش را برآورده می‌کند؟ null یعنی بله، وگرنه دلیل رد */
   function reject(order, potion) {
-    const found = order.want.map(id => potion.effects.find(e => e.id === id));
+    const found = order.want.map(id => potion.effects.find(e => match(e.id, id)));
     if (found.every(e => !e)) return 'wrong';
     if (found.some(e => !e)) return 'partial';
     if (order.tier && found.some(e => e.tier < order.tier)) return 'weak';
@@ -112,6 +114,6 @@
     return null;
   }
 
-  const api = { CHAPTERS, CHOICE, ENDINGS, unlocked, reject };
+  const api = { CHAPTERS, CHOICE, ENDINGS, unlocked, match, reject };
   if (typeof module !== 'undefined') module.exports = api; else root.STORY = api;
 })(this);
