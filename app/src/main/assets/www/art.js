@@ -24,8 +24,33 @@ const ICONS = {
   feather: svg(`<path d="M54 6C24 6 10 28 14 52C38 50 58 34 54 6Z" fill="#e08a2e"/><path d="M50 12C32 18 22 30 19 44C34 40 48 30 50 12Z" fill="#f4c04a"/><path d="M6 62Q24 36 50 12" fill="none" stroke-width="3"/><circle cx="40" cy="22" r="6" fill="#1f8a8a"/><circle cx="40" cy="22" r="2.5" fill="#17306b"/>`),
 };
 
+/* ماده‌های کمیاب: شکل از جنس، رنگ از حال، ستاره از کمیابی */
+const RARE_ART = {
+  root: c => `<path d="M30 14C16 20 20 34 28 40Q22 50 12 58M30 40Q32 52 30 62M34 38Q46 46 52 58M34 14C50 20 46 32 34 40H28" fill="none" stroke-width="7"/><path d="M30 14C16 20 20 34 28 40Q22 50 12 58M30 40Q32 52 30 62M34 38Q46 46 52 58" fill="none" stroke="${c}" stroke-width="3.5"/><path d="M22 14H42L40 38H26Z" fill="${c}"/><path d="M32 14Q26 6 18 4M32 14V2M32 14Q38 6 46 4" fill="none" stroke="#4f7a3a" stroke-width="4"/>`,
+  leaf: c => `<path d="M32 62V40" fill="none"/><path d="M32 48C6 44 8 16 32 4C56 16 58 44 32 48Z" fill="${c}"/><path d="M32 48V12M32 40L18 30M32 40L46 30M32 28L22 20M32 28L42 20" fill="none" stroke-width="1.3"/>`,
+  flower: c => `<path d="M32 62V38" fill="none"/>${leaf(32, 54, -25)}${flower(32, 24, 13, c, 7, '#f0c94a')}`,
+  seed: c => many(6, i => `<ellipse cx="${18 + (i % 3) * 14}" cy="${24 + Math.floor(i / 3) * 20 + i % 2 * 4}" rx="6" ry="10" fill="${c}" transform="rotate(${i * 34} ${18 + (i % 3) * 14} ${24 + Math.floor(i / 3) * 20})"/>`),
+  berry: c => `<path d="M32 6Q30 20 20 30M32 6Q36 20 44 28M32 6V40" fill="none"/>${leaf(32, 8, -20)}<circle cx="19" cy="36" r="10" fill="${c}"/><circle cx="46" cy="35" r="10" fill="${c}"/><circle cx="32" cy="48" r="11" fill="${c}"/>`,
+  drop: c => `<path d="M32 4C40 22 52 30 52 44C52 56 42 62 32 62C22 62 12 56 12 44C12 30 24 22 32 4Z" fill="${c}"/><path d="M20 44Q20 34 28 28" fill="none" stroke="#fff" stroke-width="3"/>`,
+  gem: c => `<path d="M16 10H48L60 26L32 60L4 26Z" fill="${c}"/><path d="M4 26H60M16 10L24 26L32 60L40 26L48 10M24 26L32 10L40 26" fill="none" stroke-width="1.4"/><path d="M12 24L18 13" stroke="#fff" fill="none"/>`,
+  plume: c => `<path d="M54 6C24 6 10 28 14 52C38 50 58 34 54 6Z" fill="${c}"/><path d="M6 62Q24 36 50 12M20 44L34 44M26 34L42 32M34 24L48 20" fill="none"/>`,
+  horn: c => `<path d="M10 56C8 30 24 8 54 6C42 18 38 30 34 54Q22 62 10 56Z" fill="${c}"/><path d="M12 44Q24 50 36 42M16 32Q28 38 39 30M24 20Q32 26 44 18" fill="none" stroke-width="1.6"/>`,
+  shell: c => `<path d="M32 58C10 54 2 30 10 16Q32 0 54 16C62 30 54 54 32 58Z" fill="${c}"/><path d="M32 58V9M32 58L18 12M32 58L46 12M32 58L8 26M32 58L56 26" fill="none" stroke-width="1.4"/>`,
+  powder: c => `<path d="M6 54Q20 48 32 20Q44 48 58 54Q32 62 6 54Z" fill="${c}"/><path d="M22 46h.1M30 38h.1M38 48h.1M32 52h.1M46 53h.1M18 54h.1" stroke-width="3.4"/>`,
+  cap: c => `<path d="M24 34Q22 56 20 60H44Q40 50 40 34Z" fill="#e8d9b5"/><path d="M6 36C8 4 56 4 58 36Q32 44 6 36Z" fill="${c}"/><circle cx="24" cy="22" r="4" fill="#fff6"/><circle cx="42" cy="26" r="3" fill="#fff6"/>`,
+  web: c => `<path d="M32 4V60M8 18L56 46M56 18L8 46" fill="none" stroke-width="1.8"/>${[9, 17, 25].map(r => `<path d="M${[0, 1, 2, 3, 4, 5].map(i => { const a = (i * 60 - 90) * Math.PI / 180; return `${(32 + Math.cos(a) * r).toFixed(1)} ${(32 + Math.sin(a) * r).toFixed(1)}`; }).join('L')}Z" fill="none" stroke="${c}" stroke-width="3"/>`).join('')}`,
+};
+const rareIcons = new Map();
+function icon(id) {
+  const g = L.ing(id);
+  if (g.rare === undefined) return ICONS[g.dried || id];
+  const key = g.shape + g.color + g.rarity;
+  if (!rareIcons.has(key)) rareIcons.set(key, svg(RARE_ART[g.shape](g.color) + many(g.rarity, i => `<path transform="translate(${8 + i * 11} 56) scale(.55)" d="M0-9L3-3L9-3L4 2L6 9L0 5L-6 9L-4 2L-9-3L-3-3Z" fill="#ffd24a" stroke-width="3"/>`)));
+  return rareIcons.get(key);
+}
+
 function bottle(effects) {
-  const cols = effects.length ? effects.map(e => L.INFO[e.id].color) : ['#9ec5d1'];
+  const cols = effects.length ? effects.map(e => L.info(e.id).color) : ['#9ec5d1'];
   const h = 34 / cols.length;
   const id = 'c' + Math.random().toString(36).slice(2, 8);
   const shape = 'M26 8H38V22C50 26 56 34 56 44C56 55 46 62 32 62C18 62 8 55 8 44C8 34 14 26 26 22Z';
@@ -51,6 +76,7 @@ const Sound = {
       if (type === 'tap') tone(520, 0, .07, 'triangle');
       if (type === 'grind') tone(90 + Math.random() * 50, 0, .09, 'sawtooth', .07);
       if (type === 'bubble') tone(220 + Math.random() * 260, 0, .12, 'sine', .09, 700);
+      if (type === 'drip') tone(1150 + Math.random() * 500, 0, .1, 'sine', .05, 480);
       if (type === 'coin') { tone(990, 0, .15, 'square', .06); tone(1320, .08, .3, 'square', .06); }
       if (type === 'magic') [523, 659, 784, 1046].forEach((f, i) => tone(f, i * .09, .4, 'triangle'));
       if (type === 'bad') tone(220, 0, .45, 'sawtooth', .09, 80);

@@ -1,6 +1,7 @@
 /* قوانین بازی «عطارخانه‌ی سیمرغ» — بدون وابستگی به DOM تا با Node قابل آزمایش باشد. */
 (function (root) {
   'use strict';
+  const R = typeof module !== 'undefined' ? require('./rare.js') : root.R;
 
   // مسیر هر ماده: فهرست بردارهای کوچک روی نقشه (x به شرق، y به جنوب)
   const INGREDIENTS = {
@@ -34,6 +35,9 @@
     const g = INGREDIENTS[id];
     INGREDIENTS['dry_' + id] = { name: g.name + ' خشک', price: g.price * 2, rep: g.rep, garden: 0, dried: id, seg: g.seg.map(([x, y]) => [x * 1.6, y * 1.6]) };
   }
+
+  /* هر ماده‌ای: ده گیاه پایه، خشک‌ها و ۳۰٬۰۰۰ ماده‌ی کمیاب */
+  const ing = id => INGREDIENTS[id] || R.rare(id);
 
   // لکه‌های زهرآگین: عبور از آن‌ها معجون را خراب می‌کند
   const HAZARDS = [
@@ -124,7 +128,7 @@
 
   /* نقاط مسیر یک ماده نسبت به مبدأ، تا کسر f از طول کل */
   function ingredientPoints(id, f) {
-    const seg = INGREDIENTS[id].seg;
+    const seg = ing(id).seg;
     const n = seg.length * Math.max(0, Math.min(1, f));
     const pts = [];
     let x = 0, y = 0;
@@ -140,10 +144,27 @@
     return b.path.length ? b.path[b.path.length - 1] : [b.x, b.y];
   }
 
-  function addIngredient(b, id, grind) {
-    const [ex, ey] = pathEnd(b);
-    const f = BASE_GRIND + (1 - BASE_GRIND) * grind;
-    for (const [px, py] of ingredientPoints(id, f)) b.path.push([ex + px, ey + py]);
+  const POINT = { ghost: 1, heal: 2 };   // نشانِ سوم هر نقطه: بی‌آسیب از زهر / ترمیم‌کننده
+  /* مسیری که ماده از سر مسیر کنونی می‌سازد، با خاصیت ماده و نفرین. opt = { moon: ۰..۷, mirror, map } */
+  function placed(b, id, grind, opt = {}) {
+    const g = ing(id), [ex, ey] = pathEnd(b), mark = POINT[g.trait];
+    const turn = g.trait === 'moon' ? (opt.moon || 0) * Math.PI / 4 : 0, c = Math.cos(turn), s = Math.sin(turn);
+    const k = g.trait === 'swell' ? 1 + .12 * Math.min(8, Object.values(b.used).reduce((x, y) => x + y, 0)) : 1;
+    const pts = ingredientPoints(id, BASE_GRIND + (1 - BASE_GRIND) * grind).map(([x, y]) => {
+      const p = [ex + (x * c - y * s) * k * (opt.mirror ? -1 : 1), ey + (x * s + y * c) * k];
+      if (mark) p.push(mark);
+      return p;
+    });
+    if (g.trait === 'magnet') {
+      const [x, y] = pts[pts.length - 1];
+      const near = features(opt.map || FULL, x, y, 3, 3).effects.map(e => ({ e, d: Math.hypot(e.x - x, e.y - y) })).filter(o => o.d < 3 && o.d > .01).sort((p, q) => p.d - q.d)[0];
+      if (near) { const m = Math.min(1, .9 / near.d); pts.push([x + (near.e.x - x) * m, y + (near.e.y - y) * m]); }
+    }
+    return pts;
+  }
+
+  function addIngredient(b, id, grind, opt) {
+    b.path.push(...placed(b, id, grind, opt));
     b.used[id] = (b.used[id] || 0) + 1;
   }
 
@@ -152,20 +173,21 @@
   }
 
   function damage(b, dist, map) {
-    if (hazardAt(b.x, b.y, map)) b.hp = Math.max(0, b.hp - dist * .7);
+    if (hazardAt(b.x, b.y, map)) b.hp = Math.max(0, b.hp - dist * .7 * (map.ward || 1));
   }
 
   /* هم‌زدن: معجون به اندازه‌ی dist روی مسیر جلو می‌رود */
   function stir(b, dist, map = FULL, safe = false) {
     let moved = 0;
     while (dist > 1e-9 && b.path.length && b.hp > 0) {
-      const [tx, ty] = b.path[0];
+      const [tx, ty, mark] = b.path[0];
       const d = Math.hypot(tx - b.x, ty - b.y);
       const s = Math.min(dist, .05, d);
       if (d > 1e-9) { b.x += (tx - b.x) / d * s; b.y += (ty - b.y) / d * s; }
       if (d - s < 1e-6) b.path.shift();
       dist -= s; moved += s;
-      if (!safe) damage(b, s, map);
+      if (mark === 2) b.hp = Math.min(1, b.hp + s * .15);
+      if (!safe && mark !== 1) damage(b, s, map);
     }
     return moved;
   }
@@ -259,10 +281,10 @@
   const TIER_MULT = [0, 1, 1.5, 2.2];
   function potionValue(effects) {
     return Math.round(effects.reduce((s, e, i) =>
-      s + (api.INFO || EFFECTS)[e.id].price * TIER_MULT[e.tier] * (e.pure || 1) * (i ? .8 : 1), 0));
+      s + (api.info ? api.info(e.id) : EFFECTS[e.id]).price * TIER_MULT[e.tier] * (e.pure || 1) * (i ? .8 : 1), 0));
   }
 
-  const api = { INGREDIENTS, EFFECTS, HAZARDS, BASE_GRIND, MAX_EFFECTS, VORTEXES, SALTS, WILD, hash, features, vortexAt, swirl, useSalt, newBrew, ingredientPoints,
+  const api = { INGREDIENTS, ing, placed, EFFECTS, HAZARDS, BASE_GRIND, MAX_EFFECTS, VORTEXES, SALTS, WILD, hash, features, vortexAt, swirl, useSalt, newBrew, ingredientPoints,
     pathEnd, addIngredient, hazardAt, stir, water, touching, imbue, potionValue };
   if (typeof module !== 'undefined') module.exports = api; else root.L = api;
 })(this);

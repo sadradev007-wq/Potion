@@ -13,7 +13,7 @@
   };
   const FIRST = ['کلاته', 'ده', 'چشمه', 'قلعه', 'باغ', 'تَل', 'آب', 'سرای'];
   const LAST = ['نار', 'سبز', 'مراد', 'گلشن', 'بادام', 'سنگی', 'زرین', 'نو', 'کبود', 'شیرین'];
-  const SITES = { home: 'کاریز (خانه)', village: 'آبادی', ruin: 'ویرانه', spring: 'چشمه' };
+  const SITES = { home: 'کاریز (خانه)', village: 'آبادی', ruin: 'ویرانه', spring: 'چشمه', lair: 'کنام' };
   const REGROW = 3;
 
   const dist = (x, y) => Math.abs(x) + Math.abs(y);
@@ -31,6 +31,7 @@
       if (r < .09) t.site = 'village';
       else if (r < .15) t.site = 'ruin';
       else if (r < .19) t.site = 'spring';
+      else if (r < .26) t.site = 'lair';
     }
     if (t.site === 'village') t.name = FIRST[Math.floor(h(5) * FIRST.length)] + ' ' + LAST[Math.floor(h(6) * LAST.length)];
     return t;
@@ -47,10 +48,10 @@
   }
 
   /* مشتریان امروز یک آبادی */
-  function orders(seed, t, day, renown) {
+  function orders(seed, t, day, renown, extra = 0) {
     const ids = Object.keys(L.EFFECTS);
     const reach = Math.min(ids.length, 4 + Math.floor(renown / 4) + Math.floor(dist(t.x, t.y) / 4));
-    const n = t.site === 'home' ? 3 : 2;
+    const n = (t.site === 'home' ? 3 : 2) + extra;
     return Array.from({ length: n }, (_, i) => {
       const h = k => L.hash(seed, t.x, t.y, day, i, k);
       const want = [ids[Math.floor(h(1) * reach)]];
